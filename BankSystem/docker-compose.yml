@@ -1,0 +1,24 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: banksystem-db
+    environment:
+      SA_PASSWORD: "Strong!Passw0rd2025"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    restart: always
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: banksystem-api
+    depends_on:
+      - db
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=db;Database=BankSystem;User Id=sa;Password=Strong!Passw0rd2025;TrustServerCertificate=True;
+    ports:
+      - "8080:80"
+    restart: always

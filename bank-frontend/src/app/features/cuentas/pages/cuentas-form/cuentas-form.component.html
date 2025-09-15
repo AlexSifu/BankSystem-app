@@ -1,0 +1,48 @@
+<h2 class="page-title">{{ id ? 'Editar Cuenta' : 'Nueva Cuenta' }}</h2>
+
+<div *ngIf="errorMsg" style="margin-bottom:12px; padding:10px; border-radius:8px; background:#fee2e2; color:#7f1d1d;">
+  {{ errorMsg }}
+</div>
+
+<form class="card" [formGroup]="form" (ngSubmit)="submit()">
+  <div style="display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px">
+    <div>
+      <label>Cliente</label>
+      <select class="input" formControlName="clienteId">
+        <option [ngValue]="0" disabled>Seleccione</option>
+        <option *ngFor="let c of clientes" [ngValue]="c.clienteId">
+          [{{ c.identificacion }}] {{ c.nombre }}
+        </option>
+      </select>
+    </div>
+    <div>
+      <label>N° Cuenta</label>
+      <input class="input" formControlName="numeroCuenta">
+    </div>
+    <div><label>Tipo de cuenta</label>
+      <select class="input" formControlName="tipoCuenta">
+        <option value="">Seleccione</option>
+        <option value="Ahorros">Ahorros</option>
+        <option value="Corriente">Corriente</option>
+      </select>
+    </div>
+    <div>
+      <label>Saldo Inicial</label>
+      <input class="input" type="number" step="0.01" formControlName="saldoInicial">
+    </div>
+    <div>
+      <label>Estado</label>
+      <select class="input" formControlName="estado">
+        <option [ngValue]="true">Activo</option>
+        <option [ngValue]="false">Inactivo</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="margin-top:16px; display:flex; gap:10px">
+    <button class="btn btn-accent" type="submit" [disabled]="saving || form.invalid">
+      {{ saving ? 'Guardando…' : 'Guardar' }}
+    </button>
+    <a class="btn btn-outline" routerLink="/cuentas">Cancelar</a>
+  </div>
+</form>

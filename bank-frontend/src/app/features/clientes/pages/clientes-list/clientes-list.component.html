@@ -1,0 +1,44 @@
+<h2 class="page-title">Clientes</h2>
+
+<div class="card">
+  <div class="toolbar">
+    <input class="input" type="search" placeholder="Buscar" [(ngModel)]="filtro">
+    <a class="btn btn-accent" routerLink="/clientes/nuevo">Nuevo</a>
+  </div>
+
+  <ng-container *ngIf="!loading && !errorMsg && filtered.length; else emptyOrError">
+    <table class="table" aria-label="Tabla de clientes">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Género</th>
+          <th>Edad</th>
+          <th>Identificación</th>
+          <th>Teléfono</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of filtered">
+          <td>{{ c.nombre }}</td>
+          <td>{{ c.genero }}</td>
+          <td>{{ c.edad }}</td>
+          <td>{{ c.identificacion }}</td>
+          <td>{{ c.telefono }}</td>
+          <td>{{ c.estado ? 'Activo' : 'Inactivo' }}</td>
+          <td style="white-space:nowrap">
+            <a class="btn btn-outline" [routerLink]="['/clientes', c.clienteId, 'editar']">Editar</a>
+            <button class="btn btn-danger ml-2" (click)="remove(c)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </ng-container>
+
+  <ng-template #emptyOrError>
+    <div class="empty" *ngIf="!loading && !errorMsg">Aún no hay clientes para mostrar</div>
+    <div class="empty" *ngIf="errorMsg">{{ errorMsg }}</div>
+    <div class="empty" *ngIf="loading">Cargando...</div>
+  </ng-template>
+</div>

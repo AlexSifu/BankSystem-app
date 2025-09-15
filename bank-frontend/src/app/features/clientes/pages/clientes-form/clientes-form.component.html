@@ -1,0 +1,39 @@
+<h2 class="page-title">{{ id ? 'Editar Cliente' : 'Nuevo Cliente' }}</h2>
+
+<div *ngIf="errorMsg" style="margin-bottom:12px; padding:10px; border-radius:8px; background:#fee2e2; color:#7f1d1d;">
+  {{ errorMsg }}
+</div>
+
+<form class="card" (ngSubmit)="submit()" [formGroup]="form">
+  <div style="display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px">
+    <div><label>Nombre</label><input class="input" formControlName="nombre"></div>
+    <div><label>Género</label>
+      <select class="input" formControlName="genero">
+        <option value="">Seleccione</option>
+        <option value="Masculino">Masculino</option>
+        <option value="Femenino">Femenino</option>
+        <option value="Otro">Otro</option>
+      </select>
+    </div>
+    <div><label>Edad</label><input class="input" type="number" formControlName="edad"></div>
+    <div><label>Identificación</label><input class="input" formControlName="identificacion"></div>
+    <div><label>Dirección</label><input class="input" formControlName="direccion"></div>
+    <div><label>Teléfono</label><input class="input" formControlName="telefono"></div>
+    <div><label>Contraseña</label><input class="input" type="password" formControlName="contrasena"></div>
+    <div><label>Estado</label>
+      <select class="input" formControlName="estado">
+        <option [ngValue]="true">Activo</option>
+        <option [ngValue]="false">Inactivo</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="margin-top:16px; display:flex; gap:10px">
+    <button class="btn btn-accent"
+            type="submit"
+            [disabled]="saving || form.invalid">
+      {{ saving ? 'Guardando…' : 'Guardar' }}
+    </button>
+    <a class="btn btn-outline" routerLink="/clientes">Cancelar</a>
+  </div>
+</form>

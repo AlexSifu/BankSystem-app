@@ -1,0 +1,43 @@
+<h2 class="page-title">Movimientos</h2>
+
+<div class="card">
+  <div class="toolbar">
+    <input class="input" type="search" placeholder="Buscar por tipo o cuenta" [(ngModel)]="filtro">
+    <a class="btn btn-accent" routerLink="/movimientos/nuevo">Nuevo</a>
+  </div>
+
+  <ng-container *ngIf="!loading && !errorMsg && filtered.length; else emptyOrError">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Tipo</th>
+          <th>Valor</th>
+          <th>Saldo</th>
+          <th>Cuenta</th>
+          <th>Cliente</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let m of filtered">
+          <td>{{ m.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ m.tipoMovimiento }}</td>
+          <td>{{ m.valor | number:'1.2-2' }}</td>
+          <td>{{ m.saldo | number:'1.2-2' }}</td>
+          <td>{{ m.numeroCuenta }}</td>
+          <td>{{ m.clienteNombre }}</td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-danger ml-2" (click)="remove(m)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </ng-container>
+
+  <ng-template #emptyOrError>
+    <div class="empty" *ngIf="!loading && !errorMsg">Sin registros</div>
+    <div class="empty" *ngIf="errorMsg">{{ errorMsg }}</div>
+    <div class="empty" *ngIf="loading">Cargando...</div>
+  </ng-template>
+</div>

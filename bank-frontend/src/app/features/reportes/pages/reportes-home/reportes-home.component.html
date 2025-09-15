@@ -1,0 +1,85 @@
+<h2 class="page-title">Reportes</h2>
+
+<div *ngIf="errorMsg" style="margin-bottom:12px; padding:10px; border-radius:8px; background:#fee2e2; color:#7f1d1d;">
+  {{ errorMsg }}
+</div>
+
+<div class="card" style="display:grid; gap:12px; max-width:900px">
+  <!-- Filtros -->
+  <form [formGroup]="form" (ngSubmit)="consultar()" style="display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:12px">
+    <div>
+      <label>Cliente</label>
+      <select class="input" formControlName="clienteId">
+        <option [ngValue]="0" disabled>
+          {{ clientesLoading ? 'Cargando clientes…' : 'Seleccione' }}
+        </option>
+        <option *ngFor="let c of clientes; trackBy: trackByCliente" [ngValue]="c.clienteId">
+          [{{ c.identificacion }}] {{ c.nombre }}
+        </option>
+      </select>
+    </div>
+    <div><label>Fecha Inicio</label><input class="input" type="date" formControlName="fechaInicio"></div>
+    <div><label>Fecha Fin</label><input class="input" type="date" formControlName="fechaFin"></div>
+    <div>
+      <label>Modo</label>
+      <select class="input" formControlName="pdf">
+        <option [ngValue]="false">Solo ver datos</option>
+        <option [ngValue]="true">Descargar PDF</option>
+      </select>
+    </div>
+    <div style="grid-column: 1 / -1; display:flex; gap:10px">
+      <button class="btn btn-accent" type="submit" [disabled]="loading">
+        {{ form.value.pdf ? 'Descargar PDF' : 'Buscar' }}
+      </button>
+    </div>
+  </form>
+
+  <!-- Mensajes -->
+  <div class="empty" *ngIf="loading">Cargando...</div>
+  <div class="empty" *ngIf="!loading && errorMsg">{{ errorMsg }}</div>
+
+  <!-- Resultado cuando pdf=false -->
+  <ng-container *ngIf="!loading && !errorMsg && resultado as r">
+    <div class="card" style="padding:12px">
+      <div style="display:flex; gap:24px; flex-wrap:wrap">
+        <div><strong>Cliente:</strong> {{ r.cliente }}</div>
+        <div><strong>Desde:</strong> {{ r.fechaInicio | date:'yyyy-MM-dd' }}</div>
+        <div><strong>Hasta:</strong> {{ r.fechaFin | date:'yyyy-MM-dd' }}</div>
+        <strong>Total movimientos:</strong> {{ r.movimientos.length }}
+      </div>
+    </div>
+
+    <table class="table" *ngIf="r.movimientos.length > 0">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>N° Cuenta</th>
+          <th>Tipo</th>
+          <th>Saldo Inicial</th>
+          <th>Estado</th>
+          <th>Movimiento</th>
+          <th>Saldo Disp.</th>
+          <th>Tipo Movimiento</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let m of r.movimientos">
+          <td>{{ m.fecha }}</td>
+          <td>{{ m.cliente }}</td>
+          <td>{{ m.numeroCuenta }}</td>
+          <td>{{ m.tipo }}</td>
+          <td>{{ m.saldoInicial | number:'1.2-2' }}</td>
+          <td>{{ m.estado ? 'Activo' : 'Inactivo' }}</td>
+          <td>{{ m.movimiento | number:'1.2-2' }}</td>
+          <td>{{ m.saldoDisponible | number:'1.2-2' }}</td>
+          <td>{{ m.tipoMovimiento }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="empty" *ngIf="r.movimientos.length === 0">
+      No hay movimientos para el rango seleccionado.
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,18 @@
+<header class="topbar">
+  <h1 class="brand">BANCO</h1>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <nav>
+      <a routerLink="/clientes" routerLinkActive="active">Clientes</a>
+      <a routerLink="/cuentas" routerLinkActive="active">Cuentas</a>
+      <a routerLink="/movimientos" routerLinkActive="active">Movimientos</a>
+      <a routerLink="/reportes" routerLinkActive="active">Reportes</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,141 @@
+{
+  "info": {
+    "name": "BankSystem API",
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-1234567890ab",
+    "description": "Colección para probar BankSystem API: Clientes, Cuentas, Movimientos y Reportes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Clientes",
+      "item": [
+        {
+          "name": "Crear Cliente - Jose Lema",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8080/api/Clientes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Jose Lema\",\n  \"genero\": \"Masculino\",\n  \"edad\": 30,\n  \"identificacion\": \"123456\",\n  \"direccion\": \"Otavalo sn y principal\",\n  \"telefono\": \"098254785\",\n  \"contrasena\": \"1234\",\n  \"estado\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Obtener Clientes",
+          "request": { "method": "GET", "url": "http://localhost:8080/api/Clientes" }
+        }
+      ]
+    },
+    {
+      "name": "2. Cuentas",
+      "item": [
+        {
+          "name": "Crear Cuenta - Jose Lema (Ahorros)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8080/api/Cuentas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": 1,\n  \"numeroCuenta\": \"478758\",\n  \"tipoCuenta\": \"Ahorros\",\n  \"saldoInicial\": 2000,\n  \"estado\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Buscar Cuenta por Número",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8080/api/Cuentas/por-numero/478758"
+          }
+        },
+        {
+          "name": "Actualizar Cuenta - Desactivar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8080/api/Cuentas/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": 1,\n  \"numeroCuenta\": \"478758\",\n  \"tipoCuenta\": \"Ahorros\",\n  \"saldoInicial\": 2000,\n  \"estado\": false\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Movimientos",
+      "item": [
+        {
+          "name": "Crear Movimiento - Depósito por CuentaId",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8080/api/Movimientos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaId\": 1,\n  \"tipoMovimiento\": \"Deposito\",\n  \"valor\": 500\n}"
+            }
+          }
+        },
+        {
+          "name": "Crear Movimiento - Retiro por NumeroCuenta",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:8080/api/Movimientos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"478758\",\n  \"tipoMovimiento\": \"Retiro\",\n  \"valor\": 100\n}"
+            }
+          }
+        },
+        {
+          "name": "Obtener Movimientos",
+          "request": { "method": "GET", "url": "http://localhost:8080/api/Movimientos" }
+        }
+      ]
+    },
+    {
+      "name": "4. Reportes",
+      "item": [
+        {
+          "name": "Reporte JSON - Movimientos Jose Lema",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:8080/api/Reportes?clienteId=1&fechaInicio=2025-01-01&fechaFin=2025-12-31&pdf=false",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "Reportes"],
+              "query": [
+                { "key": "clienteId", "value": "1" },
+                { "key": "fechaInicio", "value": "2025-01-01" },
+                { "key": "fechaFin", "value": "2025-12-31" },
+                { "key": "pdf", "value": "false" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reporte PDF - Movimientos Jose Lema",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:8080/api/Reportes?clienteId=1&fechaInicio=2025-01-01&fechaFin=2025-12-31&pdf=true",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "Reportes"],
+              "query": [
+                { "key": "clienteId", "value": "1" },
+                { "key": "fechaInicio", "value": "2025-01-01" },
+                { "key": "fechaFin", "value": "2025-12-31" },
+                { "key": "pdf", "value": "true" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
