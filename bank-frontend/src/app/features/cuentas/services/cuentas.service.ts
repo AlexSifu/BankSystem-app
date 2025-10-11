@@ -1,16 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { Cuenta } from '../models/cuenta.model';
-
-type SaveCuentaDto = Pick<Cuenta,'clienteId'|'numeroCuenta'|'tipoCuenta'|'saldoInicial'>;
+import { Cuenta, CreateCuentaDto, UpdateCuentaDto, UpdateEstadoCuentaRequest } from '../models/cuenta.model';
 
 @Injectable({ providedIn: 'root' })
 export class CuentasService {
   private http = inject(HttpClient);
-  private baseUrl = `${environment.apiBaseUrl}/Cuentas`; // o '/api/Cuentas' con proxy
+  private baseUrl = `${environment.apiBaseUrl}/Cuentas`;
 
   getAll(): Observable<Cuenta[]> {
     return this.http.get<Cuenta[]>(this.baseUrl);
@@ -20,19 +17,28 @@ export class CuentasService {
     return this.http.get<Cuenta>(`${this.baseUrl}/${id}`);
   }
 
-  getByNumeroCuenta(numeroCuenta: string): Observable<Cuenta | null> {
-    const url = `${this.baseUrl}/por-numero/${encodeURIComponent(numeroCuenta)}`;
-    return this.http.get<Cuenta>(url).pipe(
-      catchError(err => (err.status === 404 ? of(null) : (() => { throw err; })()))
-    );
+  // nuevo: buscar por número (para compatibilidad con backend)
+  getByNumero(numeroCuenta: string): Observable<Cuenta | null> {
+    return this.http.get<Cuenta>(`${this.baseUrl}/por-numero/${encodeURIComponent(numeroCuenta)}`);
+  }
+  // Alias para compatibilidad con componentes que llaman getByNumeroCuenta
+getByNumeroCuenta(numero: string) {
+  return this.http.get<any>(`${this.baseUrl}/por-numero/${encodeURIComponent(numero)}`);
+}
+
+
+
+  create(dto: CreateCuentaDto): Observable<Cuenta> {
+    return this.http.post<Cuenta>(this.baseUrl, dto);
   }
 
-  create(body: SaveCuentaDto): Observable<Cuenta> {
-    return this.http.post<Cuenta>(this.baseUrl, body);
+  update(id: number, dto: UpdateCuentaDto): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${id}`, dto);
   }
 
-  update(id: number, body: SaveCuentaDto): Observable<Cuenta> {
-    return this.http.put<Cuenta>(`${this.baseUrl}/${id}`, body);
+  // nuevo: actualizar solo el estado
+  updateEstado(id: number, body: UpdateEstadoCuentaRequest): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${id}/estado`, body);
   }
 
   delete(id: number): Observable<void> {

@@ -24,13 +24,23 @@ export class ClientesListComponent implements OnInit {
     this.fetch();
   }
 
+  private setError(message: string): void {
+    this.errorMsg = message;
+    this.loading = false;
+  }
+
   fetch(): void {
     this.loading = true;
     this.errorMsg = '';
     this.clientesSvc.getAll().subscribe({
-      next: (res) => { this.data = res ?? []; },
-      error: (err) => { this.errorMsg = 'No se pudieron cargar los clientes'; console.error(err); },
-      complete: () => this.loading = false
+      next: res => {
+        this.data = res ?? [];
+        this.loading = false;
+      },
+      error: err => {
+        console.error(err);
+        this.setError('No se pudieron cargar los clientes');
+      }
     });
   }
 
@@ -38,7 +48,10 @@ export class ClientesListComponent implements OnInit {
     if (!confirm(`¿Eliminar a ${item.nombre}?`)) return;
     this.clientesSvc.delete(item.clienteId).subscribe({
       next: () => this.fetch(),
-      error: (e) => { alert('Error al eliminar'); console.error(e); }
+      error: err => {
+        console.error(err);
+        alert('Error al eliminar');
+      }
     });
   }
 

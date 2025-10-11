@@ -4,9 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ClientesService } from '../../services/clientes.service';
 import { Cliente } from '../../models/cliente.model';
-import { HttpErrorResponse } from '@angular/common/http';
-import { finalize } from 'rxjs/operators';
-import { parseServerError, applyServerValidation, clearServerErrors } from '../../../../../../src/app/shared/utils/form-error.utils';
+import { finalize, map } from 'rxjs/operators';
 
 @Component({
   selector: 'app-clientes-form',
@@ -39,36 +37,46 @@ export class ClientesFormComponent implements OnInit {
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
     this.id = idParam ? +idParam : null;
+
     if (this.id) {
       this.clientesSvc.getById(this.id).subscribe({
         next: (c) => this.form.patchValue(c),
-        error: (e) => { console.error(e); alert('No se pudo cargar el cliente'); }
+        error: (err) => {
+          console.error(err);
+          alert('No se pudo cargar el cliente');
+        }
       });
     }
   }
 
-  submit(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
-
-    clearServerErrors(this.form);
-    this.saving = true;
-    this.errorMsg = '';
-
-    const body = this.form.value as Omit<Cliente, 'id'>;
-    const req = this.id ? this.clientesSvc.update(this.id, body)
-      : this.clientesSvc.create(body);
-
-    req.pipe(finalize(() => this.saving = false))
-      .subscribe({
-        next: () => this.router.navigate(['/clientes']),
-        error: (e) => {
-          this.errorMsg = parseServerError(e);
-          applyServerValidation(this.form, e, {
-            // si el backend usa nombres distintos:
-            // 'Nombre': 'nombre',
-            // 'Edad': 'edad'
-          });
-        }
-      });
+ submit(): void {
+  if (this.form.invalid) {
+    this.form.markAllAsTouched();
+    return;
   }
+
+  this.saving = true;
+  this.errorMsg = '';
+
+  const body = this.form.value as Omit<Cliente, 'clienteId'>;
+
+  // Normalizamos a Observable<void> para evitar la unión de tipos
+  let req$: import('rxjs').Observable<void>;
+  if (this.id) {
+    req$ = this.clientesSvc.update(this.id, body);          // ya es Observable<void>
+  } else {
+    req$ = this.clientesSvc.create(body).pipe(map(() => {})); // lo convertimos a void
+  }
+
+  req$
+    .pipe(finalize(() => { this.saving = false; }))
+    .subscribe({
+      next: () => this.router.navigate(['/clientes']),
+      error: (err) => {
+        console.error(err);
+        this.errorMsg = 'No se pudo guardar el cliente';
+      }
+    });
+}
+
 }

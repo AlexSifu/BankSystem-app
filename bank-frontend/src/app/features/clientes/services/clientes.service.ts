@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../environments/environment.development';
 import { Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment.development';
 import { Cliente } from '../models/cliente.model';
 
 @Injectable({ providedIn: 'root' })
@@ -17,11 +17,11 @@ export class ClientesService {
     return this.http.get<Cliente>(`${this.baseUrl}/${id}`);
   }
 
-  create(body: Omit<Cliente, 'id'>): Observable<Cliente> {
+  create(body: Omit<Cliente, 'clienteId'>): Observable<Cliente> {
     return this.http.post<Cliente>(this.baseUrl, body);
   }
 
-  update(id: number, body: Partial<Cliente>): Observable<void | Cliente> {
+  update(id: number, body: Partial<Cliente>): Observable<void> {
     return this.http.put<void>(`${this.baseUrl}/${id}`, body);
   }
 

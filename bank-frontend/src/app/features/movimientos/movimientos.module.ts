@@ -5,6 +5,11 @@ import { MovimientosListComponent } from './pages/movimientos-list/movimientos-l
 import { MovimientosFormComponent } from './pages/movimientos-form/movimientos-form.component';
 
 @NgModule({
-  imports: [CommonModule, MovimientosRoutingModule, MovimientosListComponent, MovimientosFormComponent]
+  imports: [
+    CommonModule,
+    MovimientosRoutingModule,
+    MovimientosListComponent,
+    MovimientosFormComponent
+  ]
 })
 export class MovimientosModule {}

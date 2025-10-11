@@ -1,16 +1,11 @@
-// src/app/features/cuentas/pages/cuentas-form/cuentas-form.component.ts
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { finalize } from 'rxjs/operators';
-
 import { CuentasService } from '../../services/cuentas.service';
 import { ClientesService } from '../../../clientes/services/clientes.service';
-
-import { parseServerError, applyServerValidation, clearServerErrors } from '../../../../shared/utils/form-error.utils';
-
-type ClienteOption = { clienteId: number; nombre: string; identificacion: string; };
+import { Cuenta, CreateCuentaDto, UpdateCuentaDto, TipoCuenta } from '../../models/cuenta.model';
 
 @Component({
   selector: 'app-cuentas-form',
@@ -28,56 +23,50 @@ export class CuentasFormComponent implements OnInit {
 
   id: number | null = null;
   saving = false;
+  errorMsg = '';
 
-  // estado UI
-  clientes: ClienteOption[] = [];
-  loadingClientes = false;
-  errorMsg = ''; // ← banda de error de servidor
+  // para el <select> de clientes
+  clientes: Array<{ clienteId: number; nombre: string; identificacion?: string }> = [];
 
-  form = this.fb.nonNullable.group({
-    clienteId:    [0,   [Validators.required, Validators.min(1)]],
-    numeroCuenta: ['',  [Validators.required]],
-    tipoCuenta:   ['',  [Validators.required]],
-    saldoInicial: 0,
-    estado:       true
+  form = this.fb.group({
+    clienteId: [null as number | null, [Validators.required]],
+    numeroCuenta: ['', [Validators.required, Validators.maxLength(20)]],
+    tipoCuenta: ['Ahorros' as TipoCuenta, [Validators.required]],
+    saldoInicial: [0, [Validators.required, Validators.min(0)]],
+    estado: [true, [Validators.required]]
   });
 
   ngOnInit(): void {
-    // 1) Cargar clientes para el select
-    this.loadingClientes = true;
-    this.clientesSvc.getAll().pipe(
-      finalize(() => this.loadingClientes = false)
-    ).subscribe({
-      next: (res: any[]) => {
-        this.clientes = (res ?? []).map(c => ({
-          clienteId: c.clienteId ?? c.id,
-          nombre: c.nombre ?? c.name ?? '-',
-          identificacion: c.identificacion ?? '-'
+    // llenar combo de clientes (nombre + identificación)
+    this.clientesSvc.getAll().subscribe({
+      next: list => {
+        this.clientes = (list ?? []).map(x => ({
+          clienteId: x.clienteId,
+          nombre: x.nombre,
+          identificacion: x.identificacion
         }));
       },
-      error: (e) => {
-        // No bloquea el formulario, pero mostramos aviso
-        console.error(e);
-        this.errorMsg = parseServerError(e);
-      }
+      error: e => console.error(e)
     });
 
-    // 2) Si es edición, cargar cuenta y setear form
     const idParam = this.route.snapshot.paramMap.get('id');
     this.id = idParam ? +idParam : null;
 
     if (this.id) {
       this.svc.getById(this.id).subscribe({
-        next: (c: any) => this.form.patchValue({
-          clienteId:    c.clienteId,
-          numeroCuenta: c.numeroCuenta,
-          tipoCuenta:   c.tipoCuenta,
-          saldoInicial: c.saldoInicial,
-          estado:       c.estado ?? true
-        }),
+        next: (c) => {
+          // setea el form con lo que regresa el backend
+          this.form.patchValue({
+            clienteId: c.clienteId,
+            numeroCuenta: c.numeroCuenta,
+            tipoCuenta: c.tipoCuenta,
+            saldoInicial: c.saldoInicial,
+            estado: c.estado
+          });
+        },
         error: (e) => {
           console.error(e);
-          this.errorMsg = parseServerError(e) || 'No se pudo cargar la cuenta';
+          this.errorMsg = 'No se pudo cargar la cuenta';
         }
       });
     }
@@ -86,39 +75,37 @@ export class CuentasFormComponent implements OnInit {
   submit(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
 
-    // limpiar errores previos colocados por el backend
-    clearServerErrors(this.form);
     this.saving = true;
     this.errorMsg = '';
 
-    const raw = this.form.getRawValue();
-    const dto = {
-      clienteId:    raw.clienteId,
-      numeroCuenta: raw.numeroCuenta.trim(),
-      tipoCuenta:   raw.tipoCuenta,
-      saldoInicial: raw.saldoInicial,
-      estado:       raw.estado
-    };
-
-    const req = this.id ? this.svc.update(this.id, dto) : this.svc.create(dto);
-
-    req.pipe(
-      finalize(() => this.saving = false) // ✅ siempre se ejecuta (éxito o error)
-    ).subscribe({
-      next: () => this.router.navigate(['/cuentas']),
-      error: (e) => {
-        console.error(e);
-        this.errorMsg = parseServerError(e);
-
-        // Mapea ModelState/errores por campo → a controles locales
-        applyServerValidation(this.form, e, {
-          ClienteId: 'clienteId',
-          NumeroCuenta: 'numeroCuenta',
-          TipoCuenta: 'tipoCuenta',
-          SaldoInicial: 'saldoInicial',
-          Estado: 'estado'
+    // prepara el DTO correcto según si creas o editas
+    if (this.id) {
+      const dto: UpdateCuentaDto = {
+        numeroCuenta: this.form.value.numeroCuenta!,
+        tipoCuenta: this.form.value.tipoCuenta!,
+        saldoInicial: this.form.value.saldoInicial!,
+        estado: this.form.value.estado!
+      };
+      this.svc.update(this.id, dto)
+        .pipe(finalize(() => { this.saving = false; }))
+        .subscribe({
+          next: () => this.router.navigate(['/cuentas']),
+          error: (e) => { console.error(e); this.errorMsg = 'No se pudo guardar la cuenta'; }
         });
-      }
-    });
+    } else {
+      const dto: CreateCuentaDto = {
+        clienteId: this.form.value.clienteId!,
+        numeroCuenta: this.form.value.numeroCuenta!,
+        tipoCuenta: this.form.value.tipoCuenta!,
+        saldoInicial: this.form.value.saldoInicial!,
+        estado: this.form.value.estado!
+      };
+      this.svc.create(dto)
+        .pipe(finalize(() => { this.saving = false; }))
+        .subscribe({
+          next: () => this.router.navigate(['/cuentas']),
+          error: (e) => { console.error(e); this.errorMsg = 'No se pudo crear la cuenta'; }
+        });
+    }
   }
 }

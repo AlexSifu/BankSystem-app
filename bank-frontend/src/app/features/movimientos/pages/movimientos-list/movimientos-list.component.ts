@@ -1,51 +1,53 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { MovimientosService } from '../../services/movimientos.service';
 import { Movimiento } from '../../models/movimiento.model';
 
 @Component({
   selector: 'app-movimientos-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './movimientos-list.component.html',
-  styleUrls: ['./movimientos-list.component.css']
 })
 export class MovimientosListComponent implements OnInit {
   private svc = inject(MovimientosService);
 
-  filtro = '';
   loading = false;
   errorMsg = '';
+  filtro = '';
   data: Movimiento[] = [];
 
-  ngOnInit(): void { this.fetch(); }
+  ngOnInit(): void {
+    this.fetch();
+  }
 
   fetch(): void {
-    this.loading = true; this.errorMsg = '';
+    this.loading = true;
+    this.errorMsg = '';
     this.svc.getAll().subscribe({
-      next: r => this.data = r ?? [],
-      error: e => { this.errorMsg = 'No se pudieron cargar los movimientos'; console.error(e); },
-      complete: () => this.loading = false
+      next: res => { this.data = res ?? []; },
+      error: err => { console.error(err); this.errorMsg = 'No se pudieron cargar los movimientos'; },
+      complete: () => { this.loading = false; }
     });
   }
 
-  remove(row: Movimiento): void {
-    if (!row.movimientoId) return;
-    if (!confirm(`¿Eliminar el movimiento ${row.movimientoId}?`)) return;
-    this.svc.delete(row.movimientoId).subscribe({
+  remove(item: Movimiento): void {
+    if (!confirm(`¿Eliminar el movimiento #${item.movimientoId}?`)) return;
+    this.svc.delete(item.movimientoId).subscribe({
       next: () => this.fetch(),
-      error: e => console.error(e)
+      error: e => { console.error(e); alert('No se pudo eliminar'); }
     });
   }
 
   get filtered(): Movimiento[] {
     const q = this.filtro.trim().toLowerCase();
     if (!q) return this.data;
-    return this.data.filter(x =>
-      (x.tipoMovimiento ?? '').toLowerCase().includes(q) ||
-      String(x.cuentaId ?? '').includes(q)
+    return this.data.filter(m =>
+      (m.tipoMovimiento ?? '').toLowerCase().includes(q) ||
+      (m.numeroCuenta ?? '').toLowerCase().includes(q) ||
+      (m.clienteNombre ?? '').toLowerCase().includes(q)
     );
   }
 }

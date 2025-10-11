@@ -1,10 +1,16 @@
 export interface Movimiento {
-  movimientoId?: number;
-  fecha?: string;
-  tipoMovimiento: string;
+  movimientoId: number;
+  fecha: string;                // ISO del backend
+  tipoMovimiento: 'Deposito' | 'Retiro' | string;
   valor: number;
-  saldo?: number;
+  saldo: number;
   cuentaId: number;
-  clienteNombre?: string;
-  numeroCuenta?: string;
+  numeroCuenta?: string;        // backend lo envía en DTO actualizado
+  clienteNombre?: string;       // idem
+}
+
+export interface MovimientoCreateByNumero {
+  numeroCuenta: string;
+  tipoMovimiento: 'Deposito' | 'Retiro';
+  valor: number;
 }

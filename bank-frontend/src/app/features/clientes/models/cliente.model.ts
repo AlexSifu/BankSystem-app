@@ -4,8 +4,8 @@ export interface Cliente {
   genero: string;
   edad: number;
   identificacion: string;
-  direccion?: string;
-  telefono?: string;
+  direccion?: string | null;
+  telefono?: string | null;
   contrasena: string;
-  estado: boolean;     // true = Activo
+  estado: boolean;
 }
